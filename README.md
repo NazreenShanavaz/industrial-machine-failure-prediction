@@ -1,101 +1,104 @@
-# Industrial Machine Failure Risk Prediction Using Machine Learning
+# Industrial Machine Failure Prediction
 
-## 1. Project Overview
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?style=flat-square&logo=pandas&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-Machine%20Learning-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)
+![SMOTE](https://img.shields.io/badge/Imbalanced--learn-SMOTE-9B59B6?style=flat-square)
+![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![Domain](https://img.shields.io/badge/Domain-Predictive%20Maintenance-2E8B57?style=flat-square)
 
-This project uses Machine Learning to classify whether industrial equipment operating measurements are associated with a recorded machine failure.
+## Overview
 
-A Decision Tree Classifier is trained using the AI4I 2020 Predictive Maintenance Dataset. A Streamlit web application allows users to enter machine measurements and receive a model prediction.
+A machine learning project that predicts industrial machine failures using operational sensor measurements. The project explores data analysis, classification models, class imbalance handling, model evaluation, and an interactive prediction application.
 
-**Project Type:** Machine Learning — Classification
+The objective is to identify potential failure conditions and support predictive maintenance decisions.
 
-**Algorithm:** Decision Tree Classifier
+## Dataset
 
-**Interface:** Streamlit
+**AI4I 2020 Predictive Maintenance Dataset — UCI Machine Learning Repository**
 
-## 2. Objectives
+- 10,000 records
+- 14 original features
+- Binary classification
+- Target: `Machine failure` (0 = No Failure, 1 = Failure)
 
-- Explore and understand the dataset.
-- Perform Exploratory Data Analysis (EDA).
-- Train a Decision Tree classification model.
-- Evaluate model performance using classification metrics.
-- Develop an interactive application for predictions.
+### Selected Features
 
-## 3. Dataset
+| Feature | Description |
+|---|---|
+| Air temperature | Ambient air temperature (K) |
+| Process temperature | Operating temperature (K) |
+| Rotational speed | Speed of rotation (rpm) |
+| Torque | Rotational torque (Nm) |
+| Tool wear | Tool wear time (min) |
 
-**Dataset:** AI4I 2020 Predictive Maintenance Dataset
+Identifier columns and failure-mode indicators were excluded from the final model inputs.
 
-**Source:** UCI Machine Learning Repository
+## Workflow
 
-https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
+- Data understanding and quality checks
+- Exploratory data analysis (EDA)
+- Feature selection
+- Stratified train-test split
+- Logistic Regression and Decision Tree modeling
+- Class imbalance handling using class weights
+- SMOTE oversampling experiment
+- Model evaluation and comparison
+- Streamlit application development
 
-The dataset contains 10,000 records and 14 columns. It is a synthetic dataset designed to represent predictive maintenance data.
+## Model Results
 
-## 4. Features Used
+Models were evaluated using accuracy, precision, recall, F1-score, and confusion matrices.
 
-The model uses five input features:
+| Model | Accuracy | Precision | Recall | F1-score |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 82.10% | 14.11% | 83.82% | 24.15% |
+| Decision Tree (Balanced) | 92.75% | 30.85% | 91.18% | 46.00% |
+| Decision Tree (SMOTE) | 91.00% | 25.65% | 86.76% | 39.60% |
 
-- Air temperature (K)
-- Process temperature (K)
-- Rotational speed (rpm)
-- Torque (Nm)
-- Tool wear (minutes)
+*Metrics refer to the Failure class (1).*
 
-**Target variable:** `Machine failure`
+### Key Findings
 
-- `0` — No recorded failure
-- `1` — Recorded failure
+- The original Decision Tree achieved the strongest performance among the reported models.
+- Class weighting improved the model's ability to identify minority-class failures.
+- SMOTE balancing did not improve performance in this experiment.
+- The models achieved high failure recall but relatively low precision, resulting in false-positive predictions.
 
-Identifier columns and failure-mode indicator columns are excluded from the model inputs.
+## Streamlit Application
 
-## 5. Exploratory Data Analysis
+An interactive application allows users to enter machine operating measurements and receive a machine failure prediction along with a model-estimated failure score.
 
-EDA included:
+### Inputs
 
-- Dataset structure and data type inspection.
-- Missing-value checks.
-- Descriptive statistics.
-- Target-class distribution analysis.
-- Histograms and box plots.
-- Correlation heatmap.
+- Air temperature
+- Process temperature
+- Rotational speed
+- Torque
+- Tool wear
 
-The dataset contains 9,661 non-failure records and 339 failure records, making the target class imbalanced.
+## Run Locally
 
-## 6. Model Development
+Clone the repository:
 
-A Decision Tree Classifier was trained using an 80/20 train-test split.
+```bash
+git clone https://github.com/YOUR_USERNAME/industrial-machine-failure-prediction.git
+cd industrial-machine-failure-prediction
+```
 
-- Training records: 8,000
-- Testing records: 2,000
-- Maximum tree depth: 5
-- Class weighting: Balanced
-- Random state: 42
+Install dependencies:
 
-The model was evaluated using accuracy, precision, recall, F1-score, a confusion matrix, and a classification report.
+```bash
+pip install -r requirements.txt
+```
 
-### Model Results
+Run the application:
 
-| Metric | Score |
-|---|---:|
-| Accuracy | 93% |
-| Failure precision | 31% |
-| Failure recall | 91% |
-| Failure F1-score | 46% |
+```bash
+streamlit run app.py
+```
 
-The model detected 62 of the 68 failure records in the test set, with 139 false-positive predictions.
-
-These results indicate that the model identifies many recorded failures but also produces false alarms.
-
-## 7. Streamlit Application
-
-The Streamlit application allows users to:
-
-1. Enter five machine operating measurements.
-2. Submit the measurements to the trained model.
-3. View the predicted failure class.
-4. View the model-estimated failure score.
-5. Review the entered measurements.
-
-## 8. Project Structure
+## Project Structure
 
 ```text
 industrial-machine-failure-prediction/
@@ -103,49 +106,39 @@ industrial-machine-failure-prediction/
 ├── Data/
 │   └── ai4i2020.csv
 │
-├── 01_data_understanding_and_eda.ipynb
-├── 02_model_training_and_evaluation.ipynb
+├── screenshots/
+│
+├── 01_data_understanding_eda.ipynb
+├── 02_model_training_evaluation.ipynb
 ├── 03_decision_tree_model.ipynb
+│
 ├── app.py
 ├── machine_failure_model.pkl
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
-Notebook filenames may differ depending on the final project organization.
+## Limitations
 
-## 9. Installation and Usage
+- Highly imbalanced failure data.
+- False-positive predictions remain a challenge.
+- The dataset is synthetic and may not fully represent real industrial operating conditions.
+- Model-estimated failure scores are not calibrated real-world failure probabilities.
 
-### Step 1: Clone or download the repository
+## Future Improvements
 
-Download the project files and open the project directory in VS Code.
+- Explore additional sampling techniques.
+- Optimize classification thresholds.
+- Perform hyperparameter tuning.
+- Evaluate ensemble models.
+- Improve precision while maintaining failure detection.
+- Validate using real industrial data.
 
-### Step 2: Install dependencies
+## References
 
-```bash
-python -m pip install -r requirements.txt
-```
+- [UCI Machine Learning Repository – AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset)
 
-### Step 3: Run the Streamlit application
+---
 
-```bash
-python -m streamlit run app.py
-```
-
-Open the local address displayed in the terminal if the application does not open automatically.
-
-Ensure that `machine_failure_model.pkl` is in the same directory as `app.py`.
-
-## 10. Limitations
-
-- The dataset is synthetic and does not establish real-world industrial performance.
-- The target classes are imbalanced.
-- The model produces false-positive and false-negative predictions.
-- The model-estimated failure score is not a calibrated probability of real-world failure.
-- The application is an educational prototype and should not be used as a standalone industrial maintenance decision system.
-
-## 11. Conclusion
-
-This project demonstrates an end-to-end Machine Learning workflow, including data exploration, feature selection, model training, evaluation, and deployment through a Streamlit application.
-
-The results illustrate how a Decision Tree Classifier can identify patterns associated with recorded machine failures while also highlighting the importance of evaluating precision, recall, and false alarms.
+*Machine Learning | Predictive Maintenance | Classification*
