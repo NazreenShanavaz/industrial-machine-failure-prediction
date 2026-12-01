@@ -1,9 +1,12 @@
+
 import streamlit as st
 import pandas as pd
 import joblib
 
 
-
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
 
 st.set_page_config(
     page_title="Machine Failure Prediction",
@@ -12,25 +15,42 @@ st.set_page_config(
 )
 
 
+# --------------------------------------------------
+# LOAD TRAINED MODEL
+# --------------------------------------------------
 
 @st.cache_resource
 def load_model():
-    return joblib.load("machine_failure_model.pkl")
+    return joblib.load("machine_failure_xgboost_tuned.pkl")
 
 
 model = load_model()
 
 
-
+# --------------------------------------------------
+# APPLICATION TITLE
+# --------------------------------------------------
 
 st.title("Industrial Machine Failure Prediction")
 
+st.write(
+    "Predict potential machine failures using machine "
+    "operational measurements and a trained XGBoost model."
+)
+
+st.divider()
+
+
+# --------------------------------------------------
+# INPUT SECTION
+# --------------------------------------------------
 
 st.subheader("Enter Machine Measurements")
 
 col1, col2 = st.columns(2)
 
 with col1:
+
     air_temperature = st.number_input(
         "Air Temperature (K)",
         min_value=295.3,
@@ -55,7 +75,9 @@ with col1:
         step=1
     )
 
+
 with col2:
+
     torque = st.number_input(
         "Torque (Nm)",
         min_value=3.8,
@@ -73,7 +95,9 @@ with col2:
     )
 
 
-
+# --------------------------------------------------
+# PREPARE INPUT DATA
+# --------------------------------------------------
 
 input_data = pd.DataFrame(
     [[
@@ -84,45 +108,72 @@ input_data = pd.DataFrame(
         tool_wear
     ]],
     columns=[
-        "Air temperature [K]",
-        "Process temperature [K]",
-        "Rotational speed [rpm]",
-        "Torque [Nm]",
-        "Tool wear [min]"
+        "Air_temperature",
+        "Process_temperature",
+        "Rotational_speed",
+        "Torque",
+        "Tool_wear"
     ]
 )
 
 
 
+# --------------------------------------------------
+# PREDICTION
+# --------------------------------------------------
 
 if st.button("Predict Machine Failure", type="primary"):
 
     prediction = model.predict(input_data)[0]
 
     probabilities = model.predict_proba(input_data)[0]
+
     failure_index = list(model.classes_).index(1)
+
     failure_score = probabilities[failure_index]
 
     st.divider()
+
     st.subheader("Prediction Results")
 
     if prediction == 1:
+
         st.error("Prediction: Machine Failure")
+
         st.write(
-            "The model classified these measurements as belonging "
-            "to the failure class."
+            "The model classified these measurements "
+            "as belonging to the failure class."
         )
+
     else:
+
         st.success("Prediction: No Machine Failure")
+
         st.write(
-            "The model classified these measurements as belonging "
-            "to the no-failure class."
+            "The model classified these measurements "
+            "as belonging to the no-failure class."
         )
+
+    # FAILURE SCORE
 
     st.metric(
         label="Model-Estimated Failure Score",
         value=f"{failure_score:.1%}"
     )
 
+    st.progress(float(failure_score))
+
+    # INPUT SUMMARY
+
     with st.expander("View Entered Measurements"):
-        st.dataframe(input_data, use_container_width=True)
+
+        st.dataframe(
+            input_data,
+            use_container_width=True
+        )
+
+    st.caption(
+        "This prediction is an estimate from a machine "
+        "learning model, not a confirmed diagnosis of "
+        "equipment condition."
+    )
