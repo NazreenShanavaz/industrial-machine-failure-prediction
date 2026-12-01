@@ -15,6 +15,13 @@ An end-to-end machine learning project that predicts potential industrial machin
 The project explores exploratory data analysis, feature selection, multiple classification algorithms, class imbalance handling, cross-validation, hyperparameter tuning, and model deployment through an interactive Streamlit application.
 
 The objective is to identify potential machine failure conditions and support data-driven predictive maintenance decisions.
+## Live Demo
+
+**Try the deployed application:** [Industrial Machine Failure Prediction](https://ai4i-industrialmachine-failure-prediction.streamlit.app/)
+
+Explore the interactive application by entering machine operating measurements and generating failure predictions.
+
+**Built with:** Python | XGBoost | Scikit-learn | Streamlit
 
 ## Dataset
 
