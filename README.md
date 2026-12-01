@@ -3,24 +3,28 @@
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?style=flat-square&logo=pandas&logoColor=white)
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-Machine%20Learning-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)
-![SMOTE](https://img.shields.io/badge/Imbalanced--learn-SMOTE-9B59B6?style=flat-square)
+![XGBoost](https://img.shields.io/badge/XGBoost-Classification-EC6B23?style=flat-square)
+![SMOTE](https://img.shields.io/badge/Imbalanced--learn-Sampling-9B59B6?style=flat-square)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
 ![Domain](https://img.shields.io/badge/Domain-Predictive%20Maintenance-2E8B57?style=flat-square)
 
 ## Overview
 
-A machine learning project that predicts industrial machine failures using operational sensor measurements. The project explores data analysis, classification models, class imbalance handling, model evaluation, and an interactive prediction application.
+An end-to-end machine learning project that predicts potential industrial machine failures using operational sensor measurements.
 
-The objective is to identify potential failure conditions and support predictive maintenance decisions.
+The project explores exploratory data analysis, feature selection, multiple classification algorithms, class imbalance handling, cross-validation, hyperparameter tuning, and model deployment through an interactive Streamlit application.
+
+The objective is to identify potential machine failure conditions and support data-driven predictive maintenance decisions.
 
 ## Dataset
 
-**AI4I 2020 Predictive Maintenance Dataset — UCI Machine Learning Repository**
+**AI4I 2020 Predictive Maintenance Dataset – UCI Machine Learning Repository**
 
 - 10,000 records
 - 14 original features
 - Binary classification
 - Target: `Machine failure` (0 = No Failure, 1 = Failure)
+- Failure class: approximately 3.39% of the dataset
 
 ### Selected Features
 
@@ -32,23 +36,66 @@ The objective is to identify potential failure conditions and support predictive
 | Torque | Rotational torque (Nm) |
 | Tool wear | Tool wear time (min) |
 
-Identifier columns and failure-mode indicators were excluded from the final model inputs.
+Identifier columns and failure-mode indicators were excluded from the final model inputs to avoid data leakage.
 
-## Workflow
+## Project Workflow
 
-- Data understanding and quality checks
-- Exploratory data analysis (EDA)
-- Feature selection
-- Stratified train-test split
-- Logistic Regression and Decision Tree modeling
-- Class imbalance handling using class weights
-- SMOTE oversampling experiment
-- Model evaluation and comparison
-- Streamlit application development
+### 1. Data Understanding and EDA
+- Dataset inspection and data quality checks
+- Missing value and duplicate analysis
+- Exploratory data analysis
+- Feature relationships and failure distribution analysis
 
-## Model Results
+### 2. Data Preparation
+- Selection of five operational features
+- Stratified 80:20 train-test split
+- Feature scaling using StandardScaler
+- Handling of class imbalance
 
-Models were evaluated using accuracy, precision, recall, F1-score, and confusion matrices.
+### 3. Model Development and Comparison
+
+Four classification algorithms were evaluated:
+
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- XGBoost
+
+Five sampling strategies were investigated:
+
+- No Sampling
+- Random Oversampling
+- SMOTE
+- Borderline-SMOTE
+- SMOTE-ENN
+
+A total of 20 model-sampling combinations were evaluated using a consistent experimental setup.
+
+### 4. Model Validation and Optimization
+- Stratified 5-Fold Cross-Validation
+- Precision, Recall, F1-score, ROC-AUC and Average Precision evaluation
+- RandomizedSearchCV for hyperparameter optimization
+- Comparison of original and tuned models
+- Confusion matrix analysis
+
+### 5. Deployment
+- Final model selection
+- Model serialization using Joblib
+- Interactive Streamlit application for machine failure prediction
+
+## Model Evaluation
+
+The project evaluates models using:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- ROC-AUC
+- Average Precision (AP)
+- Confusion matrices
+
+### Initial Model Performance
 
 | Model | Accuracy | Precision | Recall | F1-score |
 |---|---:|---:|---:|---:|
@@ -56,26 +103,83 @@ Models were evaluated using accuracy, precision, recall, F1-score, and confusion
 | Decision Tree (Balanced) | 92.75% | 30.85% | 91.18% | 46.00% |
 | Decision Tree (SMOTE) | 91.00% | 25.65% | 86.76% | 39.60% |
 
-*Metrics refer to the Failure class (1).*
+*Metrics refer to the Failure class (1) on the initial holdout evaluation.*
 
-### Key Findings
+### Cross-Validation Results
 
-- The original Decision Tree achieved the strongest performance among the reported models.
-- Class weighting improved the model's ability to identify minority-class failures.
-- SMOTE balancing did not improve performance in this experiment.
-- The models achieved high failure recall but relatively low precision, resulting in false-positive predictions.
+Selected model-sampling combinations were further evaluated using Stratified 5-Fold Cross-Validation.
+
+| Model Combination | Mean F1-score | Mean Recall | Mean Precision |
+|---|---:|---:|---:|
+| Random Forest – No Sampling | 71.19% | 60.15% | 87.70% |
+| Random Forest – Random Oversampling | 69.39% | 62.03% | 79.40% |
+| XGBoost – Borderline-SMOTE | 68.99% | 76.75% | 62.76% |
+| XGBoost – No Sampling | 68.20% | 60.15% | 79.16% |
+| XGBoost – SMOTE-ENN | 53.26% | 86.00% | 38.62% |
+
+### Hyperparameter Tuning
+
+RandomizedSearchCV was used to optimize the Random Forest and XGBoost models.
+
+| Model | Original CV F1 | Tuned CV F1 |
+|---|---:|---:|
+| Random Forest – No Sampling | 71.19% | 70.77% |
+| XGBoost – Borderline-SMOTE | 68.99% | 71.70% |
+
+Tuned XGBoost achieved the highest cross-validation F1-score among the four original and tuned candidates.
+
+### Final Model Comparison
+
+The tuned models were evaluated on the held-out test set.
+
+| Model | Accuracy | Precision | Recall | F1-score |
+|---|---:|---:|---:|---:|
+| Random Forest – Original | 98.45% | 86.27% | 64.71% | 73.95% |
+| Random Forest – Tuned | 98.50% | 86.54% | 66.18% | 75.00% |
+| XGBoost – Original | 97.85% | 65.06% | 79.41% | 71.52% |
+| **XGBoost – Tuned** | **98.25%** | **71.43%** | **80.88%** | **75.86%** |
+
+**Selected Model: Tuned XGBoost + Borderline-SMOTE**
+
+The tuned XGBoost model achieved the highest F1-score and recall among the final candidates.
+
+Its confusion matrix showed:
+
+- True Negatives: 1,910
+- False Positives: 22
+- False Negatives: 13
+- True Positives: 55
+
+The model detected 55 out of 68 actual failures in the test set.
+
+*Note: The holdout test set was used during earlier model comparisons, so these results should be treated as development-stage evaluation rather than an independent final performance estimate.*
 
 ## Streamlit Application
 
-An interactive application allows users to enter machine operating measurements and receive a machine failure prediction along with a model-estimated failure score.
+An interactive Streamlit application allows users to enter machine operating measurements and receive a machine failure prediction.
 
-### Inputs
+### Input Features
 
-- Air temperature
-- Process temperature
-- Rotational speed
-- Torque
-- Tool wear
+- Air temperature (K)
+- Process temperature (K)
+- Rotational speed (rpm)
+- Torque (Nm)
+- Tool wear (min)
+
+### Application Features
+
+- Interactive numerical input fields
+- Machine failure / no-failure classification
+- Model-estimated failure score
+- Display of entered machine measurements
+
+### Model Deployment
+
+The final tuned XGBoost pipeline is saved using Joblib:
+
+`machine_failure_xgboost_tuned.pkl`
+
+The complete preprocessing and prediction pipeline is loaded directly into the Streamlit application.
 
 ## Run Locally
 
@@ -95,7 +199,7 @@ pip install -r requirements.txt
 Run the application:
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 ## Project Structure
@@ -111,9 +215,15 @@ industrial-machine-failure-prediction/
 ├── 01_data_understanding_eda.ipynb
 ├── 02_model_training_evaluation.ipynb
 ├── 03_decision_tree_model.ipynb
+├── 04_model_and_sampling_comparison.ipynb
 │
 ├── app.py
 ├── machine_failure_model.pkl
+├── machine_failure_xgboost_tuned.pkl
+│
+├── sampling_model_comparison.csv
+├── cross_validation_results.csv
+│
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -121,24 +231,27 @@ industrial-machine-failure-prediction/
 
 ## Limitations
 
-- Highly imbalanced failure data.
-- False-positive predictions remain a challenge.
+- The dataset contains a highly imbalanced target variable.
+- False-positive and false-negative predictions remain important considerations.
 - The dataset is synthetic and may not fully represent real industrial operating conditions.
-- Model-estimated failure scores are not calibrated real-world failure probabilities.
+- Model-estimated failure scores are not necessarily calibrated real-world failure probabilities.
+- Further validation using real industrial data is necessary before practical deployment.
 
 ## Future Improvements
 
-- Explore additional sampling techniques.
-- Optimize classification thresholds.
-- Perform hyperparameter tuning.
-- Evaluate ensemble models.
-- Improve precision while maintaining failure detection.
-- Validate using real industrial data.
+- Classification threshold optimization
+- Further model calibration and validation
+- Additional ensemble learning experiments
+- Feature importance and model interpretability using SHAP
+- Improved Streamlit dashboard and visualization
+- Evaluation using real-world industrial sensor data
 
 ## References
 
 - [UCI Machine Learning Repository – AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset)
 
 ---
+
+**Technologies:** Python | Pandas | NumPy | Scikit-learn | XGBoost | Imbalanced-learn | Matplotlib | Seaborn | Streamlit
 
 *Machine Learning | Predictive Maintenance | Classification*
